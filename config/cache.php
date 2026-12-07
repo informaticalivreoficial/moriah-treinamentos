@@ -107,4 +107,17 @@ return [
 
     'prefix' => env('CACHE_PREFIX', Str::slug(env('APP_NAME', 'laravel'), '_').'_cache'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Serializable Classes
+    |--------------------------------------------------------------------------
+    |
+    | This option controls which classes may be unserialized from cache.
+    | Setting it to false disables object unserialization, which hardens the
+    | application against PHP deserialization gadget chains.
+    |
+    */
+
+    'serializable_classes' => false,
+
 ];

@@ -555,12 +555,12 @@ $config1 = [
             <div class="modal-body text-center">  
                 <p>Este QrCode direciona para: <br> {{$config->dominio ?? 'https://informaticalivre.com.br'}}</p>
                 @php 
-                    $qrcode = QRCode::url($config->dominio ?? 'https://informaticalivre.com.br')
-                            ->setSize(8)
-                            ->setMargin(2)
-                            ->svg();
+                    $qrcode = QrCode::format('svg')
+                            ->size(200)
+                            ->margin(2)
+                            ->generate($config->dominio ?? 'https://informaticalivre.com.br');
                 @endphp             
-                <img src="{{$qrcode}}">
+                {!! $qrcode !!}
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Fechar</button>

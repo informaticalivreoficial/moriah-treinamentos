@@ -7,7 +7,7 @@ relevante, principalmente durante upgrades.
 ## Visão geral
 
 - **Aplicação:** site institucional + painel administrativo de academia/centro de treinamento.
-- **Stack:** Laravel, PHP 8.3, MariaDB/MySQL, Blade, AdminLTE 3, Bootstrap/jQuery,
+- **Stack:** Laravel 13, PHP 8.3, MariaDB/MySQL, Blade, AdminLTE 3, Bootstrap/jQuery,
   Laravel Mix, Sanctum, Sail.
 - **Ambiente local:** `http://laravel.test`, phpMyAdmin `:8080`, Mailpit `:8025`.
 - **Estrutura:** mantida a estrutura clássica do Laravel 10 (`app/Http/Kernel.php`,
@@ -23,7 +23,7 @@ relevante, principalmente durante upgrades.
 | 2026-12-07 | Criados o agente especializado do projeto e este histórico |
 | 2026-12-07 | **Laravel 10 → 11 concluído** (framework 11.57.2) |
 | 2026-12-07 | **Laravel 11 → 12 concluído** (framework 12.75.0) |
-| 2026-12-07 | **Laravel 12 → 13** (em andamento) |
+| 2026-12-07 | **Laravel 12 → 13 concluído** (framework 13.45.0) |
 
 ## Upgrades de framework
 
@@ -92,30 +92,49 @@ relevante, principalmente durante upgrades.
   `sail artisan view:cache`, `sail artisan optimize:clear` e `curl` na home
   (`HTTP 200`).
 
-### Laravel 12 → 13
+### Laravel 12 → 13 (concluído em 2026-12-07)
 
-- **Framework:** `laravel/framework` `^12.0` → `^13.0`.
-- **PHP mínimo:** 8.3 (ambiente em 8.3; pacotes que exigem 8.4 serão evitados).
-- **Pacotes atualizados:**
-  - `laravel/tinker` `^2.x` → `^3.0`
-  - `phpunit/phpunit` `^11.0` → `^12.0`
-  - `spatie/laravel-analytics` → `^5.7.2` (5.8 exige PHP 8.4)
-  - `spatie/laravel-sitemap` → `^8.0`
-  - `spatie/laravel-ignition` → `^2.12`
-  - `laravel/sail` → `^1.71`
+- **Framework:** `laravel/framework` `^12.0` → `^13.0` (instalado 13.45.0).
+- **PHP mínimo:** 8.3 (ambiente em 8.3; pacotes que exigem 8.4 foram evitados).
+- **Pacotes atualizados (versões instaladas):**
+  - `laravel/tinker` `^2.11` → `^3.0` (3.2.0)
+  - `phpunit/phpunit` `^11.0` → `^12.0` (12.5.47)
+  - `spatie/laravel-analytics` → `^5.7` (5.7.2; 5.8 exige PHP 8.4)
+  - `spatie/laravel-sitemap` → `^8.0` (8.0.0)
+  - `spatie/laravel-ignition` → `^2.12` (2.12.1)
+  - `laravel/sail` → `^1.71` (1.71.0)
+  - `nunomaduro/collision` → `^8.9` (8.9.6, compatível com PHPUnit 12)
+- **Substituições:**
+  - `werneckbh/laravel-qr-code` removido (abandonado, sem retorno de string SVG)
+    e substituído por `simplesoftwareio/simple-qrcode` `^4.2` (4.2.0). A view
+    `admin/configuracoes.blade.php` foi ajustada para `QrCode::format('svg')`
+    e para exibir o SVG inline. A chamada antiga (`->svg()`) não retornava string,
+    portanto o `<img src="">` já era renderizado vazio.
 - **Ajustes de código:**
-  - CSRF: `VerifyCsrfToken` → `PreventRequestForgery` (alias depreciado).
-  - Config de cache: opção `serializable_classes`.
-  - Config de sessão: opção `serialization` (`json` invalida sessões ativas).
-  - Paginação: nomes de views Bootstrap 3 explícitos.
-- **Verificação:** `sail composer update`, `sail test`, `sail artisan optimize:clear`.
+  - CSRF: criado `App\Http\Middleware\PreventRequestForgery` e atualizado
+    `app/Http/Kernel.php` e `config/sanctum.php`; removido o antigo
+    `VerifyCsrfToken` (o alias segue depreciado no framework).
+  - Cache: adicionada a opção `serializable_classes => false` em `config/cache.php`
+    (o projeto não armazena objetos no cache).
+  - Sessão: `config/session.php` mantém `serialization => 'php'` para preservar as
+    sessões ativas; migrar para `json` invalidaria todos os logins.
+  - Prefixos de cache/cookie: as configurações do projeto já definem os valores
+    explicitamente, então os nomes antigos foram preservados.
+  - Paginação: o projeto não referencia `pagination::default`/`simple-default`;
+    nenhuma alteração necessária.
+  - Rotas com domínio, helpers `array_first`/`array_last`, `Manager::extend` e
+    boot de models: não utilizados no projeto.
+- **Verificação:** `sail composer update --with-all-dependencies` (sem avisos de
+  segurança), `sail artisan migrate`, `sail test`, `sail artisan route:list`,
+  `sail artisan view:cache`, `sail artisan optimize:clear`, geração de QR Code via
+  Tinker e `curl` na home/login (`HTTP 200`).
 
 ## Tabela de decisões de pacotes
 
 | Pacote | Situação | Decisão |
 | --- | --- | --- |
 | `weidner/goutte` | Sem suporte a Laravel 11+ | Removido (sem uso real) |
-| `werneckbh/laravel-qr-code` | Antigo, mas agnóstico de framework | Mantido; reavaliar se falhar |
+| `werneckbh/laravel-qr-code` | Abandonado e API antiga não retorna SVG como string | Substituído por `simplesoftwareio/simple-qrcode` 4.2 |
 | `jeroennoten/laravel-adminlte` | v3.16 aceita 8+; v4 exige Laravel 12+ e muda templates | Mantido v3.16 |
 | `intervention/image` | v2.7 agnóstico e compatível com PHP 8.3 | Mantido v2.7 (v3 tem breaking change) |
 | `maatwebsite/excel` | v3.1.70 aceita Laravel 13; v4 tem breaking change | Mantido v3.1.70 |
