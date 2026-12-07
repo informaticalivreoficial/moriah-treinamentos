@@ -1,0 +1,121 @@
+# Histórico do projeto — Moriah Treinamentos
+
+Registro cronológico das mudanças relevantes do sistema (infraestrutura, dependências,
+upgrades de framework e decisões técnicas). Atualize este arquivo a cada mudança
+relevante, principalmente durante upgrades.
+
+## Visão geral
+
+- **Aplicação:** site institucional + painel administrativo de academia/centro de treinamento.
+- **Stack:** Laravel, PHP 8.3, MariaDB/MySQL, Blade, AdminLTE 3, Bootstrap/jQuery,
+  Laravel Mix, Sanctum, Sail.
+- **Ambiente local:** `http://laravel.test`, phpMyAdmin `:8080`, Mailpit `:8025`.
+- **Estrutura:** mantida a estrutura clássica do Laravel 10 (`app/Http/Kernel.php`,
+  `app/Exceptions/Handler.php`, providers em `config/app.php`), suportada pelo Laravel 11+.
+
+## Linha do tempo
+
+| Data | Marco |
+| --- | --- |
+| — | Laravel 8 → 9 (`bbd67d2`) |
+| — | Laravel 9 → 10 (`60bd004`) |
+| 2026-12-07 | Ambiente local ajustado para PHP 8.3, Sail com MariaDB, Mailpit e Memcached (`a4c12bf`) |
+| 2026-12-07 | Criados o agente especializado do projeto e este histórico |
+| 2026-12-07 | **Laravel 10 → 11** (em andamento) |
+| — | Laravel 11 → 12 (planejado) |
+| — | Laravel 12 → 13 (planejado) |
+
+## Upgrades de framework
+
+### Laravel 10 → 11
+
+- **Framework:** `laravel/framework` `^10.0` → `^11.0`.
+- **PHP mínimo:** 8.2 (ambiente já em 8.3).
+- **Pacotes atualizados:**
+  - `laravel/sanctum` `^3.2` → `^4.x`
+  - `nunomaduro/collision` `^7.0` → `^8.x`
+  - `spatie/laravel-analytics` `^5.0` → `^5.6`
+  - `spatie/laravel-sitemap` `^6.2` → `^7.x`
+  - `jeroennoten/laravel-adminlte` `^3.7` → `^3.16`
+  - `maatwebsite/excel` `^3.1.64` → `^3.1.70`
+  - `lucascudo/laravel-pt-br-localization` `^1.1` → `^3.0`
+  - `laravel/sail` `^1.16` → `^1.70`
+- **Substituições/remoções:**
+  - `weidner/goutte` (suporta no máximo Laravel 10) removido: não havia uso no
+    código além do provider/alias em `config/app.php`. O equivalente moderno seria
+    `symfony/browser-kit` (`HttpBrowser`), mas não é necessário no momento.
+  - `werneckbh/laravel-qr-code` mantido: é agnóstico de framework e usado na view
+    `admin/configuracoes.blade.php`; será reavaliado se quebrar.
+- **Ajustes de código:**
+  - Sanctum 4: publicar migrations e atualizar `config/sanctum.php` para os
+    middlewares do framework.
+  - `config/app.php`: remover provider/alias do Goutte.
+- **Verificação:** `sail composer update`, `sail artisan migrate`, `sail test`,
+  `sail artisan optimize:clear`.
+
+### Laravel 11 → 12
+
+- **Framework:** `laravel/framework` `^11.0` → `^12.0`.
+- **PHP mínimo:** 8.2 (ambiente em 8.3).
+- **Pacotes atualizados:**
+  - `phpunit/phpunit` `^10.0` → `^11.0`
+  - `spatie/laravel-analytics` → `^5.7`
+  - `spatie/laravel-sitemap` → `^8.0`
+  - `jeroennoten/laravel-adminlte` → `^3.16` (mantido por compatibilidade de views)
+  - `maatwebsite/excel` → `^3.1.70`
+  - `laravel/sail` → `^1.71`
+- **Ajustes de código:**
+  - Carbon 3 passa a ser obrigatório (verificar `diffIn*` se usado).
+  - `Storage::disk('local')` agora aponta para `storage/app/private` por padrão;
+    conferir se o projeto depende do caminho antigo.
+  - Validação `image` deixa de aceitar SVG por padrão.
+- **Verificação:** `sail composer update`, `sail test`, `sail artisan optimize:clear`.
+
+### Laravel 12 → 13
+
+- **Framework:** `laravel/framework` `^12.0` → `^13.0`.
+- **PHP mínimo:** 8.3 (ambiente em 8.3; pacotes que exigem 8.4 serão evitados).
+- **Pacotes atualizados:**
+  - `laravel/tinker` `^2.x` → `^3.0`
+  - `phpunit/phpunit` `^11.0` → `^12.0`
+  - `spatie/laravel-analytics` → `^5.7.2` (5.8 exige PHP 8.4)
+  - `spatie/laravel-sitemap` → `^8.0`
+  - `spatie/laravel-ignition` → `^2.12`
+  - `laravel/sail` → `^1.71`
+- **Ajustes de código:**
+  - CSRF: `VerifyCsrfToken` → `PreventRequestForgery` (alias depreciado).
+  - Config de cache: opção `serializable_classes`.
+  - Config de sessão: opção `serialization` (`json` invalida sessões ativas).
+  - Paginação: nomes de views Bootstrap 3 explícitos.
+- **Verificação:** `sail composer update`, `sail test`, `sail artisan optimize:clear`.
+
+## Tabela de decisões de pacotes
+
+| Pacote | Situação | Decisão |
+| --- | --- | --- |
+| `weidner/goutte` | Sem suporte a Laravel 11+ | Removido (sem uso real) |
+| `werneckbh/laravel-qr-code` | Antigo, mas agnóstico de framework | Mantido; reavaliar se falhar |
+| `jeroennoten/laravel-adminlte` | v3.16 aceita 8+; v4 exige Laravel 12+ e muda templates | Mantido v3.16 |
+| `intervention/image` | v2.7 agnóstico e compatível com PHP 8.3 | Mantido v2.7 (v3 tem breaking change) |
+| `maatwebsite/excel` | v3.1.70 aceita Laravel 13; v4 tem breaking change | Mantido v3.1.70 |
+| `spatie/laravel-analytics` | 5.8 exige PHP 8.4; 5.7.2 aceita 8.3 e Laravel 13 | Usar 5.7.2 |
+| `spatie/laravel-sitemap` | 8.0 aceita Laravel 11–13 e PHP 8.2+ | Usar 8.0+ |
+
+## Como reproduzir o ambiente
+
+```bash
+./vendor/bin/sail up -d
+./vendor/bin/sail composer install
+./vendor/bin/sail artisan migrate
+./vendor/bin/sail test
+```
+
+## Pendências e riscos conhecidos
+
+- O `AppServiceProvider::boot()` consulta o banco em todo boot; comandos Artisan
+  exigem o MariaDB de pé.
+- O projeto usa estrutura antiga de Kernel/Handler; upgrades devem preservá-la.
+- `werneckbh/laravel-qr-code` e `intervention/image` v2 são pacotes antigos;
+  funcionam hoje, mas podem exigir substituição em versões futuras de PHP.
+- AdminLTE 3 é mantido para não quebrar as views; a migração para AdminLTE 4/v4 do
+  pacote é uma tarefa separada.
