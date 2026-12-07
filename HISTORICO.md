@@ -21,25 +21,27 @@ relevante, principalmente durante upgrades.
 | — | Laravel 9 → 10 (`60bd004`) |
 | 2026-12-07 | Ambiente local ajustado para PHP 8.3, Sail com MariaDB, Mailpit e Memcached (`a4c12bf`) |
 | 2026-12-07 | Criados o agente especializado do projeto e este histórico |
-| 2026-12-07 | **Laravel 10 → 11** (em andamento) |
-| — | Laravel 11 → 12 (planejado) |
+| 2026-12-07 | **Laravel 10 → 11 concluído** (framework 11.57.2) |
+| 2026-12-07 | **Laravel 11 → 12** (em andamento) |
 | — | Laravel 12 → 13 (planejado) |
 
 ## Upgrades de framework
 
-### Laravel 10 → 11
+### Laravel 10 → 11 (concluído em 2026-12-07)
 
-- **Framework:** `laravel/framework` `^10.0` → `^11.0`.
+- **Framework:** `laravel/framework` `^10.0` → `^11.0` (instalado 11.57.2).
 - **PHP mínimo:** 8.2 (ambiente já em 8.3).
-- **Pacotes atualizados:**
-  - `laravel/sanctum` `^3.2` → `^4.x`
-  - `nunomaduro/collision` `^7.0` → `^8.x`
-  - `spatie/laravel-analytics` `^5.0` → `^5.6`
-  - `spatie/laravel-sitemap` `^6.2` → `^7.x`
-  - `jeroennoten/laravel-adminlte` `^3.7` → `^3.16`
-  - `maatwebsite/excel` `^3.1.64` → `^3.1.70`
-  - `lucascudo/laravel-pt-br-localization` `^1.1` → `^3.0`
-  - `laravel/sail` `^1.16` → `^1.70`
+- **Pacotes atualizados (versões instaladas):**
+  - `laravel/sanctum` `^3.2` → `^4.4` (4.4.0)
+  - `nunomaduro/collision` `^7.0` → `^8.1` (8.5.0, compatível com PHPUnit 10)
+  - `spatie/laravel-analytics` `^5.0` → `^5.6` (5.6.0)
+  - `spatie/laravel-sitemap` `^6.2` → `^7.3.8` (7.4.0)
+  - `jeroennoten/laravel-adminlte` `^3.7` → `^3.16` (3.16.0)
+  - `maatwebsite/excel` `^3.1.64` → `^3.1.70` (3.1.70)
+  - `lucascudo/laravel-pt-br-localization` `^1.1` → `^3.0` (3.0.4)
+  - `laravel/sail` `^1.16` → `^1.70` (1.70.0)
+  - `guzzlehttp/guzzle` `^7.2` → `^7.9` (7.17.4)
+  - `spatie/laravel-ignition` `^2.0` → `^2.12` (2.12.1)
 - **Substituições/remoções:**
   - `weidner/goutte` (suporta no máximo Laravel 10) removido: não havia uso no
     código além do provider/alias em `config/app.php`. O equivalente moderno seria
@@ -47,11 +49,18 @@ relevante, principalmente durante upgrades.
   - `werneckbh/laravel-qr-code` mantido: é agnóstico de framework e usado na view
     `admin/configuracoes.blade.php`; será reavaliado se quebrar.
 - **Ajustes de código:**
-  - Sanctum 4: publicar migrations e atualizar `config/sanctum.php` para os
-    middlewares do framework.
-  - `config/app.php`: remover provider/alias do Goutte.
-- **Verificação:** `sail composer update`, `sail artisan migrate`, `sail test`,
-  `sail artisan optimize:clear`.
+  - Sanctum 4: `config/sanctum.php` atualizado para os middlewares do framework.
+  - Sanctum 4: migration `2026_12_07_000001_add_expires_at_to_personal_access_tokens_table.php`
+    adiciona `expires_at` à tabela existente.
+  - `config/app.php`: removido provider/alias do Goutte.
+- **Observação:** o Composer 2.11 bloqueia versões do Laravel 11 por avisos de
+  segurança (série EOL). O update desta etapa usou `--no-blocking` apenas no
+  comando; nenhuma política foi adicionada ao `composer.json`. O destino final
+  (Laravel 13.45+) está corrigido.
+- **Verificação:** `sail composer update --with-all-dependencies --no-blocking`,
+  `sail artisan migrate`, `sail test`, `sail artisan route:list`,
+  `sail artisan view:cache`, `sail artisan optimize:clear` e `curl` na home
+  (`HTTP 200`).
 
 ### Laravel 11 → 12
 

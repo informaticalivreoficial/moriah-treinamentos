@@ -164,11 +164,6 @@ return [
         Intervention\Image\ImageServiceProvider::class,
 
         /*
-         * Package Service Providers...
-         */
-        Weidner\Goutte\GoutteServiceProvider::class,
-
-        /*
          * Application Service Providers...
          */
         App\Providers\AppServiceProvider::class,
@@ -232,7 +227,6 @@ return [
         'Validator' => Illuminate\Support\Facades\Validator::class,
         'View' => Illuminate\Support\Facades\View::class,
         'Excel' => Maatwebsite\Excel\Facades\Excel::class,
-        'Goutte' => Weidner\Goutte\GoutteFacade::class,
         'Image' => Intervention\Image\Facades\Image::class,
 
     ],
