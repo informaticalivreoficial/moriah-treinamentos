@@ -29,11 +29,11 @@ class ConfigController extends Controller
 
         $sitemap = Carbon::createFromFormat('Y-m-d', $config->sitemap_data);
         $datahoje = Carbon::now();
-        $diferenca = $datahoje->diffInDays($sitemap); // saída: X dias
+        $diferenca = (int) $datahoje->diffInDays($sitemap, true); // saída: X dias
 
         $feeddata = Carbon::createFromFormat('Y-m-d', $config->rss_data);
         $feeddatahoje = Carbon::now();
-        $feeddatadiferenca = $feeddatahoje->diffInDays($feeddata); // saída: X dias
+        $feeddatadiferenca = (int) $feeddatahoje->diffInDays($feeddata, true); // saída: X dias
 
         return view('admin.configuracoes',[
             'config' => $config,

@@ -198,7 +198,7 @@ class PedidoController extends Controller
             'payer_name' => $fatura->userObject->name,
             'payer_email' => $fatura->userObject->email,
             'payer_cpf_cnpj' => $fatura->userObject->cpf,
-            'days_due_date' => Carbon::parse($fatura->vencimento)->diffInDays(Carbon::parse(Carbon::now())),
+            'days_due_date' => (int) Carbon::parse($fatura->vencimento)->diffInDays(Carbon::parse(Carbon::now()), true),
             'type_bank_slip' => 'boletoa4',
             'items' => [
                 [

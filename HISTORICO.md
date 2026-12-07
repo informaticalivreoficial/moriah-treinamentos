@@ -22,8 +22,8 @@ relevante, principalmente durante upgrades.
 | 2026-12-07 | Ambiente local ajustado para PHP 8.3, Sail com MariaDB, Mailpit e Memcached (`a4c12bf`) |
 | 2026-12-07 | Criados o agente especializado do projeto e este histórico |
 | 2026-12-07 | **Laravel 10 → 11 concluído** (framework 11.57.2) |
-| 2026-12-07 | **Laravel 11 → 12** (em andamento) |
-| — | Laravel 12 → 13 (planejado) |
+| 2026-12-07 | **Laravel 11 → 12 concluído** (framework 12.75.0) |
+| 2026-12-07 | **Laravel 12 → 13** (em andamento) |
 
 ## Upgrades de framework
 
@@ -62,23 +62,35 @@ relevante, principalmente durante upgrades.
   `sail artisan view:cache`, `sail artisan optimize:clear` e `curl` na home
   (`HTTP 200`).
 
-### Laravel 11 → 12
+### Laravel 11 → 12 (concluído em 2026-12-07)
 
-- **Framework:** `laravel/framework` `^11.0` → `^12.0`.
+- **Framework:** `laravel/framework` `^11.0` → `^12.0` (instalado 12.75.0).
 - **PHP mínimo:** 8.2 (ambiente em 8.3).
-- **Pacotes atualizados:**
-  - `phpunit/phpunit` `^10.0` → `^11.0`
-  - `spatie/laravel-analytics` → `^5.7`
-  - `spatie/laravel-sitemap` → `^8.0`
-  - `jeroennoten/laravel-adminlte` → `^3.16` (mantido por compatibilidade de views)
-  - `maatwebsite/excel` → `^3.1.70`
-  - `laravel/sail` → `^1.71`
+- **Pacotes atualizados (versões instaladas):**
+  - `phpunit/phpunit` `^10.5` → `^11.0` (11.5.58)
+  - `nunomaduro/collision` → `^8.9` (8.9.6)
+  - `spatie/laravel-analytics` → `^5.7` (5.7.2)
+  - `spatie/laravel-sitemap` → `^8.0` (8.0.0)
+  - `laravel/sanctum` → `^4.4` (4.5.0)
+  - `jeroennoten/laravel-adminlte` → `^3.16` (3.16.0, mantido por compatibilidade de views)
+  - `maatwebsite/excel` → `^3.1.70` (3.1.70)
+  - `laravel/sail` → `^1.71` (1.71.0)
 - **Ajustes de código:**
-  - Carbon 3 passa a ser obrigatório (verificar `diffIn*` se usado).
-  - `Storage::disk('local')` agora aponta para `storage/app/private` por padrão;
-    conferir se o projeto depende do caminho antigo.
-  - Validação `image` deixa de aceitar SVG por padrão.
-- **Verificação:** `sail composer update`, `sail test`, `sail artisan optimize:clear`.
+  - Carbon 3: `diffInDays()` agora retorna float com sinal. Ajustados os três usos
+    para `diffInDays($data, true)` com cast para `int`, preservando o comportamento
+    anterior em `ConfigController` (alerta de sitemap/RSS) e `PedidoController`
+    (`days_due_date` do boleto).
+  - `Storage::disk('local')`: o disco `local` já estava declarado explicitamente em
+    `config/filesystems.php` com `storage_path('app')`; nenhuma mudança necessária.
+  - Validação `image`: Laravel 12 deixa de aceitar SVG por padrão. O projeto usa
+    `image` para logos/favicon; o comportamento seguro foi mantido (SVG rejeitado).
+    Se for necessário aceitar SVG, usar `image:allow_svg` nos campos específicos.
+  - Não há uso de `HasUuids`, `mergeIfMissing` ou rotas com nomes duplicados que
+    tenham sido afetadas pelas mudanças de baixo impacto do Laravel 12.
+- **Verificação:** `sail composer update --with-all-dependencies` (sem avisos de
+  segurança), `sail artisan migrate`, `sail test`, `sail artisan route:list`,
+  `sail artisan view:cache`, `sail artisan optimize:clear` e `curl` na home
+  (`HTTP 200`).
 
 ### Laravel 12 → 13
 
