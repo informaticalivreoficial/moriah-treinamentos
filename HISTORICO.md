@@ -183,10 +183,15 @@ relevante, principalmente durante upgrades.
 - **Remetente:** os Mailables `Atendimento` e `AtendimentoRetorno` não forçam mais
   `From` para o e-mail do site; usam `MAIL_FROM_ADDRESS`, que precisa ser de um
   domínio verificado no provedor.
-- **Ambiente local:** `MAIL_MAILER=smtp` apontando para o Mailpit (`mailpit:1025`);
-  os e-mails ficam disponíveis em `http://localhost:8025`. Em produção, é preciso
-  verificar `moriahtreinamento.com.br` no Mailtrap (ou usar o SMTP da Umbler) antes
-  de trocar o `MAIL_MAILER`.
+- **Mailtrap:** o domínio `moriahtreinamento.com.br` está verificado na conta
+  (`dns_verified: true`) e o `.env` usa `MAIL_MAILER=mailtrap` com
+  `MAIL_FROM_ADDRESS=fale@moriahtreinamento.com.br`. O token do Mailtrap precisa
+  ser da conta em que o domínio está verificado; um token de outra conta faz o
+  Mailtrap recusar o remetente com erro 550.
+- **Alternativa local:** para testar sem enviar e-mails reais, use
+  `MAIL_MAILER=smtp`, `MAIL_HOST=mailpit`, `MAIL_PORT=1025` e
+  `MAIL_ENCRYPTION=null`; os e-mails ficam disponíveis em
+  `http://localhost:8025`.
 - **Correção de JS:** o seletor `4('.form_hide')` foi corrigido para
   `$('.form_hide')` após o envio com sucesso.
 
@@ -222,8 +227,8 @@ relevante, principalmente durante upgrades.
   substituição em versões futuras de PHP.
 - AdminLTE 3 é mantido para não quebrar as views; a migração para AdminLTE 4/v4 do
   pacote é uma tarefa separada.
-- O envio real de e-mails depende de um domínio verificado no provedor. O domínio
-  `moriahtreinamento.com.br` ainda não está autorizado no Mailtrap (erro 550); no
-  ambiente local os e-mails vão para o Mailpit.
+- O envio real de e-mails depende de o token do Mailtrap ser da conta em que
+  `moriahtreinamento.com.br` está verificado. Se o token for de outra conta, o
+  Mailtrap recusa o remetente com erro 550.
 - A migration de mídia assume `R2_ROOT=moriahtreinamento`; se o bucket de produção
   usar outro layout de pastas, ajuste a configuração antes de executá-la.
