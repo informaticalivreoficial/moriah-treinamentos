@@ -26,6 +26,7 @@ relevante, principalmente durante upgrades.
 | 2026-12-07 | **Laravel 12 → 13 concluído** (framework 13.45.0) |
 | 2026-12-07 | Painel de Controle com Google Analytics (GA4), gráficos e indicadores |
 | 2026-12-07 | Correção das imagens no Cloudflare R2 e do envio de e-mail do atendimento |
+| 2026-12-07 | README do projeto reescrito com visão geral, setup, configuração e troubleshooting |
 
 ## Upgrades de framework
 
