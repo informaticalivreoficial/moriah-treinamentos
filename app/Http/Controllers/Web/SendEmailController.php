@@ -6,7 +6,9 @@ use App\Helpers\Renato;
 use App\Http\Controllers\Controller;
 use App\Mail\Admin\AvaliacaoCriada;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Throwable;
 use App\Mail\Web\Atendimento;
 use App\Mail\Web\AtendimentoRetorno;
 use App\Mail\Web\ReservaRetorno;
@@ -71,9 +73,31 @@ class SendEmailController extends Controller
                 'reply_email' => $request->email
             ];
             
-            Mail::send(new Atendimento($data));
-            Mail::send(new AtendimentoRetorno($retorno));
-            
+            try {
+                Mail::send(new Atendimento($data));
+            } catch (Throwable $e) {
+                Log::error('Falha ao enviar o e-mail de atendimento.', [
+                    'message' => $e->getMessage(),
+                    'email' => $request->email,
+                ]);
+
+                return response()->json([
+                    'error' => 'Não foi possível enviar sua mensagem agora. '
+                        .'Tente novamente em instantes ou fale conosco pelo WhatsApp.',
+                ]);
+            }
+
+            try {
+                Mail::send(new AtendimentoRetorno($retorno));
+            } catch (Throwable $e) {
+                // A confirmação ao visitante é secundária: a mensagem já foi
+                // entregue à equipe, então o formulário continua funcionando.
+                Log::warning('Falha ao enviar a confirmação ao visitante.', [
+                    'message' => $e->getMessage(),
+                    'email' => $request->email,
+                ]);
+            }
+
             $json = "Obrigado {$request->nome} sua mensagem foi enviada com sucesso!"; 
             return response()->json(['sucess' => $json]);
         }

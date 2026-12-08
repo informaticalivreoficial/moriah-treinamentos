@@ -186,7 +186,7 @@
                             $('.error-msg').fadeIn();                    
                             $('input[class!="noclear"]').val('');
                             $('textarea[class!="noclear"]').val('');
-                            4('.form_hide').fadeOut(500);
+                            $('.form_hide').fadeOut(500);
                         }
                     },
                     complete: function(resposta){

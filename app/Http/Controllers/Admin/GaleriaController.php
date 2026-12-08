@@ -51,7 +51,7 @@ class GaleriaController extends Controller
             foreach ($request->allFiles()['files'] as $image) {
                 $galeriaGb = new GaleriaGb();
                 $galeriaGb->galeria = $criarGaleria->id;
-                $galeriaGb->path = $image->storeAs(env('AWS_PASTA') . 'galerias/' . $criarGaleria->id, Str::slug($request->titulo) . '-' . str_replace('.', '', microtime(true)) . '.' . $image->extension());
+                $galeriaGb->path = $image->storeAs(config('filesystems.pasta') . 'galerias/' . $criarGaleria->id, Str::slug($request->titulo) . '-' . str_replace('.', '', microtime(true)) . '.' . $image->extension());
                 $galeriaGb->save();
                 unset($galeriaGb);
             }
@@ -89,7 +89,7 @@ class GaleriaController extends Controller
             foreach ($request->allFiles()['files'] as $image) {
                 $galeriaGb = new GaleriaGb();
                 $galeriaGb->galeria = $galeriaUpdate->id;
-                $galeriaGb->path = $image->storeAs(env('AWS_PASTA') . 'galerias/' . $galeriaUpdate->id, Str::slug($request->titulo) . '-' . str_replace('.', '', microtime(true)) . '.' . $image->extension());
+                $galeriaGb->path = $image->storeAs(config('filesystems.pasta') . 'galerias/' . $galeriaUpdate->id, Str::slug($request->titulo) . '-' . str_replace('.', '', microtime(true)) . '.' . $image->extension());
                 $galeriaGb->save();
                 unset($galeriaGb);
             }

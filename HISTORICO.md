@@ -25,6 +25,7 @@ relevante, principalmente durante upgrades.
 | 2026-12-07 | **Laravel 11 → 12 concluído** (framework 12.75.0) |
 | 2026-12-07 | **Laravel 12 → 13 concluído** (framework 13.45.0) |
 | 2026-12-07 | Painel de Controle com Google Analytics (GA4), gráficos e indicadores |
+| 2026-12-07 | Correção das imagens no Cloudflare R2 e do envio de e-mail do atendimento |
 
 ## Upgrades de framework
 
@@ -154,6 +155,41 @@ relevante, principalmente durante upgrades.
 - **Configuração:** `.env.example` corrigido para `ANALYTICS_PROPERTY_ID` e
   `ANALYTICS_CREDENTIALS_BASE64`.
 
+## Mídia no Cloudflare R2
+
+- **Disco padrão:** `FILESYSTEM_DRIVER=r2`, com `R2_ROOT=moriahtreinamento` e
+  `AWS_PASTA` vazio. O `root` já representa a pasta do site no bucket; manter o
+  prefixo em `AWS_PASTA` duplicava o caminho.
+- **Caminhos legados:** os registros antigos guardavam `moriah-treinamentos/...`,
+  enquanto os arquivos estão em `moriahtreinamento/...`. A migration
+  `2026_12_07_120000_normaliza_caminhos_de_midia_para_r2` remove o prefixo legado
+  das colunas de mídia (`post_gb.path`, `slides.imagem`, `users.avatar` e imagens de
+  `configuracoes`).
+- **Novos uploads:** usam `config('filesystems.pasta')` (equivalente a `AWS_PASTA`,
+  vazio por padrão), em vez de `env('AWS_PASTA')` direto, para funcionar com
+  `config:cache`.
+- **Imagem de compartilhamento:** `ConfigService::getMetaImg()` passou a usar o
+  `Storage` (R2) em vez de `File::exists('../public/storage/...')` e do cropper
+  local.
+- **Sitemap:** gerado no disco padrão (`config('filesystems.default')`) em vez do
+  disco `s3` fixo.
+
+## Formulário de atendimento e e-mail
+
+- **Tratamento de falha:** o envio do e-mail de atendimento agora é capturado; se o
+  provedor recusar a mensagem, o formulário devolve JSON com `error` em vez de
+  HTTP 500. A confirmação ao visitante é enviada em um segundo `try`, então uma
+  falha nela não desfaz o envio à equipe.
+- **Remetente:** os Mailables `Atendimento` e `AtendimentoRetorno` não forçam mais
+  `From` para o e-mail do site; usam `MAIL_FROM_ADDRESS`, que precisa ser de um
+  domínio verificado no provedor.
+- **Ambiente local:** `MAIL_MAILER=smtp` apontando para o Mailpit (`mailpit:1025`);
+  os e-mails ficam disponíveis em `http://localhost:8025`. Em produção, é preciso
+  verificar `moriahtreinamento.com.br` no Mailtrap (ou usar o SMTP da Umbler) antes
+  de trocar o `MAIL_MAILER`.
+- **Correção de JS:** o seletor `4('.form_hide')` foi corrigido para
+  `$('.form_hide')` após o envio com sucesso.
+
 ## Tabela de decisões de pacotes
 
 | Pacote | Situação | Decisão |
@@ -186,3 +222,8 @@ relevante, principalmente durante upgrades.
   substituição em versões futuras de PHP.
 - AdminLTE 3 é mantido para não quebrar as views; a migração para AdminLTE 4/v4 do
   pacote é uma tarefa separada.
+- O envio real de e-mails depende de um domínio verificado no provedor. O domínio
+  `moriahtreinamento.com.br` ainda não está autorizado no Mailtrap (erro 550); no
+  ambiente local os e-mails vão para o Mailpit.
+- A migration de mídia assume `R2_ROOT=moriahtreinamento`; se o bucket de produção
+  usar outro layout de pastas, ajuste a configuração antes de executá-la.

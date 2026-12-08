@@ -33,7 +33,6 @@ class AtendimentoRetorno extends Mailable
     {
         return $this->replyTo($this->retorno['siteemail'], $this->retorno['sitename'])
             ->to($this->retorno['reply_email'], $this->retorno['reply_name'])
-            ->from($this->retorno['siteemail'], $this->retorno['sitename'])
             ->subject('#Atendimento: ' . $this->retorno['sitename'])
             ->markdown('emails.atendimento-retorno', [
                 'nome' => $this->retorno['reply_name'],

@@ -17,6 +17,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Prefixo dos novos uploads
+    |--------------------------------------------------------------------------
+    |
+    | Deixe vazio quando a subpasta do site já estiver definida em R2_ROOT.
+    | Caso contrário, informe o prefixo (com barra no final) aplicado ao
+    | caminho de cada arquivo enviado.
+    |
+    */
+
+    'pasta' => env('AWS_PASTA', ''),
+
+    /*
+    |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
     |
