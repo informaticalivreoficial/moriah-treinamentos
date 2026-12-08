@@ -20,9 +20,10 @@ return [
 
     /*
      * The amount of minutes the Google API responses will be cached.
-     * If you set this to zero, the responses won't be cached at all.
+     * Mantido baixo para o indicador de usuários online não ficar congelado;
+     * os relatórios do dashboard têm cache próprio de 30 minutos.
      */
-    'cache_lifetime_in_minutes' => 60 * 24,
+    'cache_lifetime_in_minutes' => 1,
 
     /*
      * Here you may configure the "store" that the underlying Google_Client will

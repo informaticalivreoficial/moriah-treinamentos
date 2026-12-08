@@ -141,6 +141,11 @@ relevante, principalmente durante upgrades.
 - **Indicadores:** visitantes, visualizações, sessões e tempo médio dos últimos 30
   dias, com comparação percentual contra os 30 dias anteriores; usuários online nos
   últimos 20 minutos e taxa de engajamento.
+- **Tempo real:** o `Period::toMinuteRange()` do pacote usa o minuto atual como
+  "minutos atrás" e fazia a API rejeitar a consulta em vários horários. A classe
+  `App\Support\RealtimePeriod` monta o intervalo corretamente; uma falha no tempo
+  real não derruba o restante do painel. O tempo real fica fora do cache de 30
+  minutos e o cache do pacote foi reduzido para 1 minuto.
 - **Gráficos e tabelas:** linha de visitantes/visualizações por dia (dias sem
   movimento preenchidos com zero), dispositivos, canais de aquisição, navegadores,
   países e páginas mais visitadas.

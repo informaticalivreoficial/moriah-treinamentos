@@ -8,6 +8,7 @@ use App\Models\Post;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Support\RealtimePeriod;
 use Analytics;
 use App\Models\Newsletter;
 use App\Models\NewsletterCat;
@@ -113,11 +114,17 @@ class AdminController extends Controller
         }
 
         try {
-            return Cache::remember(
+            $data = Cache::remember(
                 'admin.dashboard.analytics.'.md5((string) config('analytics.property_id')),
                 now()->addMinutes(30),
                 fn () => $this->fetchAnalyticsData()
             );
+
+            // O tempo real fica fora do cache de 30 minutos para não congelar
+            // o indicador de "online agora".
+            $data['realtime'] = $this->realtimeUsers();
+
+            return $data;
         } catch (Throwable $e) {
             Log::warning('Falha ao carregar os dados do Google Analytics.', [
                 'message' => $e->getMessage(),
@@ -301,11 +308,6 @@ class AdminController extends Controller
             ->values()
             ->all();
 
-        $realtime = (int) (Analytics::getRealtime(
-            Period::create(Carbon::now()->subMinutes(20), Carbon::now()),
-            ['activeUsers']
-        )->first()['activeUsers'] ?? 0);
-
         return [
             'configured' => true,
             'error' => null,
@@ -319,7 +321,7 @@ class AdminController extends Controller
                 'sessions' => $this->percentChange($totals['sessions'], $previousTotals['sessions']),
                 'averageSessionDuration' => $this->percentChange($totals['averageSessionDuration'], $previousTotals['averageSessionDuration']),
             ],
-            'realtime' => $realtime,
+            'realtime' => 0,
             'daily' => $daily,
             'devices' => $devices,
             'channels' => $channels,
@@ -346,6 +348,22 @@ class AdminController extends Controller
                 ],
             ],
         ];
+    }
+
+    private function realtimeUsers(): int
+    {
+        try {
+            return (int) (Analytics::getRealtime(
+                RealtimePeriod::lastMinutes(20),
+                ['activeUsers']
+            )->first()['activeUsers'] ?? 0);
+        } catch (Throwable $e) {
+            Log::warning('Falha ao carregar os usuários online do Google Analytics.', [
+                'message' => $e->getMessage(),
+            ]);
+
+            return 0;
+        }
     }
 
     private function emptyAnalyticsData(): array
