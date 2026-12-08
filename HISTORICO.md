@@ -24,6 +24,7 @@ relevante, principalmente durante upgrades.
 | 2026-12-07 | **Laravel 10 → 11 concluído** (framework 11.57.2) |
 | 2026-12-07 | **Laravel 11 → 12 concluído** (framework 12.75.0) |
 | 2026-12-07 | **Laravel 12 → 13 concluído** (framework 13.45.0) |
+| 2026-12-07 | Painel de Controle com Google Analytics (GA4), gráficos e indicadores |
 
 ## Upgrades de framework
 
@@ -129,6 +130,25 @@ relevante, principalmente durante upgrades.
   `sail artisan view:cache`, `sail artisan optimize:clear`, geração de QR Code via
   Tinker e `curl` na home/login (`HTTP 200`).
 
+## Painel administrativo — Google Analytics
+
+- **Integração:** `spatie/laravel-analytics` 5.7.2 (GA4 Data API), com credenciais da
+  conta de serviço via `ANALYTICS_CREDENTIALS_BASE64` (JSON em base64) e a propriedade
+  em `ANALYTICS_PROPERTY_ID`.
+- **Carregamento:** `AdminController::home()` monta os dados com cache de 30 minutos.
+  Falhas da API são capturadas e exibidas como aviso no card, sem derrubar o painel;
+  o erro também é registrado em log.
+- **Indicadores:** visitantes, visualizações, sessões e tempo médio dos últimos 30
+  dias, com comparação percentual contra os 30 dias anteriores; usuários online nos
+  últimos 20 minutos e taxa de engajamento.
+- **Gráficos e tabelas:** linha de visitantes/visualizações por dia (dias sem
+  movimento preenchidos com zero), dispositivos, canais de aquisição, navegadores,
+  países e páginas mais visitadas.
+- **Chart.js:** o AdminLTE passou a usar o arquivo local
+  `public/vendor/chart.js/Chart.bundle.min.js` (2.9.4) em vez do CDN.
+- **Configuração:** `.env.example` corrigido para `ANALYTICS_PROPERTY_ID` e
+  `ANALYTICS_CREDENTIALS_BASE64`.
+
 ## Tabela de decisões de pacotes
 
 | Pacote | Situação | Decisão |
@@ -155,7 +175,9 @@ relevante, principalmente durante upgrades.
 - O `AppServiceProvider::boot()` consulta o banco em todo boot; comandos Artisan
   exigem o MariaDB de pé.
 - O projeto usa estrutura antiga de Kernel/Handler; upgrades devem preservá-la.
-- `werneckbh/laravel-qr-code` e `intervention/image` v2 são pacotes antigos;
-  funcionam hoje, mas podem exigir substituição em versões futuras de PHP.
+- O painel de Analytics depende de a conta de serviço ter acesso à propriedade GA4;
+  se a API falhar, o dashboard mostra um aviso e registra `warning` no log.
+- `intervention/image` v2 é um pacote antigo; funciona hoje, mas pode exigir
+  substituição em versões futuras de PHP.
 - AdminLTE 3 é mantido para não quebrar as views; a migração para AdminLTE 4/v4 do
   pacote é uma tarefa separada.
